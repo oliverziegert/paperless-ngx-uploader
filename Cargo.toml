@@ -16,7 +16,7 @@ log = { version = "0.4.29", features = ["kv"] }
 regex = "1.12.2"
 reqwest = { version = "0.13.0", features = ["multipart", "rustls-no-provider", "http2", "system-proxy", "charset"], default-features = false }
 rustls = { version = "0.23", features = ["ring"], default-features = false }
-rpassword = "7"
+rpassword = "8"
 serde = { version = "1.0.228", features = ["derive"] }
 thiserror = { version = "2.0.17"}
 tokio = { version = "1.48", features = ["full"] }
