@@ -75,3 +75,36 @@ jobs:
           fail_ci_if_error: false
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  # Reason: releases push the version tag before the binaries are built, so a
+  # dependency that breaks the macOS cross-build has to be found before the merge.
+  cross-macos:
+    # Forks cannot read MACOS_SDK_URL; release runs build these binaries themselves.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      # Keep the zig action and the SDK version in sync with release.yaml
+      - name: Setup Zig Compiler
+        uses: mlugg/setup-zig@v2.2.1
+      - name: Install macOS SDKs
+        shell: bash
+        env:
+          MACOS_SDK_URL: ${{ secrets.MACOS_SDK_URL }}
+        run: |
+          if [ -z "$MACOS_SDK_URL" ]; then
+            echo "Error: MACOS_SDK_URL secret is not set"
+            exit 1
+          fi
+          curl -fsSL "$MACOS_SDK_URL" | tar -J -x -C /opt
+      - run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+      - name: Cross-build macOS binaries
+        run: cargo zigbuild --release --locked --target x86_64-apple-darwin --target aarch64-apple-darwin
+        env:
+          SDKROOT: /opt/MacOSX26.1.sdk
