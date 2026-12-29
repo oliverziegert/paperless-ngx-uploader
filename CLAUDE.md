@@ -152,7 +152,7 @@ File titles sent to Paperless-ngx are derived from filenames (without extension)
 
 ## Key Implementation Details
 
-- **HTTP Client**: Created in `Client::new()` with Authorization header pre-configured
+- **HTTP Client**: Created in `Client::new()` with Authorization header pre-configured. TLS uses the aws-lc-rs crypto provider through reqwest's `rustls` feature; no provider is installed manually
 - **Error Handling**: Uses custom `CmdError` enum with specific, contextual errors (ConfigFile*, Keyring*, etc.)
 - **Logging**: Uses `env_logger` with configurable verbosity via `-v` flag
 - **Testing**: Unit tests use `mockito` for HTTP mocking, `tempfile` for isolated test environments
